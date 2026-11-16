@@ -44,6 +44,9 @@ for any task touching more than one file.
   fixtures, tests, and builds. If a raw command fails for missing fixtures or
   setup, run the relevant mise task and retry before reporting a blocker.
 * Dotfiles are managed with chezmoi; the repository is ~/.local/share/chezmoi.
+* For the devvm, use the SSH alias `devvm-achristensen-agents` (also the
+  ssh-hosts MCP host): its dedicated key needs no biometrics, so unattended
+  runs work. `devvm-achristensen` uses the 1Password key and prompts.
 * For local macOS Bake builds/tests and mirror-wrapper troubleshooting, use
   `bake-mirror`.
 * For worktrees, temp checkouts, mise trust, disk budgets, and Rust

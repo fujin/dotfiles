@@ -19,7 +19,7 @@ fi
 
 if [ ! -e "$agent_key" ] && [ ! -e "$agent_key.pub" ]; then
     printf 'Create a dedicated devvm key. Enter a NONEMPTY passphrase below.\n'
-    /usr/bin/ssh-keygen -t ed25519 -a 100 -f "$agent_key" -C "devvm-achristensen-codex"
+    /usr/bin/ssh-keygen -t ed25519 -a 100 -f "$agent_key" -C "devvm-achristensen-agents"
 elif [ ! -f "$agent_key" ] || [ ! -f "$agent_key.pub" ]; then
     printf 'error: incomplete existing key pair; preserved without replacement\n' >&2
     exit 1
