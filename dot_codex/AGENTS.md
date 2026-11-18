@@ -139,9 +139,10 @@ inspection, local checkout and testing, and requested review actions remain
 allowed. For immediate irreversible harm, make only the minimum reversible
 safety change and report it.
 
-## Rust
+## Rust and Go
 
-Use the `good-rust` skill for Rust implementation, refactors, and review.
+Use the `good-rust` skill for Rust implementation, refactors, and review,
+and `good-go` the same way for Go.
 For review-significant builds and tests, isolate caches per the
 `workspace-hygiene` skill.
 
