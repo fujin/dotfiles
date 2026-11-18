@@ -117,14 +117,6 @@ output is advisory — verify findings before acting on them.
 * This section counts as my explicit instruction to set subagent model and
   effort per these rules.
 
-## Pausing work
-
-Whenever I or another session asks you to pause or stop work, run
-`/checkpoint` (the `checkpoint` skill) before stopping, even mid-task. It
-records build status, commits and pushes a WIP branch, and writes HANDOFF.md;
-it does not fix anything. A stop that also says "don't commit" or "don't
-push" overrides those steps only.
-
 ## Git
 
 * Conventional commit messages of type feat, fix, deps. Avoid chore without
