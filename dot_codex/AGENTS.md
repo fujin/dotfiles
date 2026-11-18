@@ -37,6 +37,22 @@ Before writing code that uses a symbol, verify it exists: read the defining
 file, grep for it, or check the dependency manifest. Prefer plan-then-execute
 for any task touching more than one file.
 
+## Design rules apply when authoring
+
+Before designing or writing code, find the design-rule documents the repo's
+AGENTS.md names (patterns, component responsibility, architecture rules),
+including any it addresses only to reviewers. They bind the author.
+
+* Name the rules a design touches before writing it, and say how it meets
+  them.
+* Put those documents in every implementer and reviewer agent brief.
+* When a module boundary or a shared type is new, state which layer is lower
+  and check that it names nothing of its callers.
+* Before freezing a head, audit each hunk against them. That is the second
+  check, not the first.
+* Where a repo names no such documents, apply the same checks from the
+  conventions its code already follows, and say which ones you relied on.
+
 ## Tools
 
 * Prefer installing tools with `mise` over `brew`.

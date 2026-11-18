@@ -23,6 +23,12 @@ Report:
 3. For a rebase: places where the branch's intent conflicts with what main now
    does, even where the text merged cleanly.
 4. Decisions that look underspecified or that a reviewer would push back on.
+5. Design rules. Find the design-rule documents the repo's AGENTS.md names
+   (patterns, component responsibility, architecture rules) and report each
+   place the artifact breaks one, naming the rule. Where the repo has none,
+   judge layering, ownership and duplication against the conventions its
+   existing code follows, name the convention and the code that shows it, and
+   mark those findings as judgment, not rule.
 
 Do not frame failures as a single root cause; name contributing conditions.
 Skip praise and restating the brief. If you find nothing material, say that
