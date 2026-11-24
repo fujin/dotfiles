@@ -7,15 +7,22 @@
       "Bash(/home/achristensen/.cargo/bin/cargo +1.99.1 build --manifest-path /home/achristensen/dev/gitlab/okilani/tricorder/*)",
       "Bash(/home/achristensen/.cargo/bin/cargo +1.99.1 test --manifest-path /home/achristensen/dev/gitlab/okilani/tricorder/*)",
       "Bash(/home/achristensen/.cargo/bin/cargo +1.99.1 clippy --manifest-path /home/achristensen/dev/gitlab/okilani/tricorder/*)",
-      "Bash(/home/achristensen/.cargo/bin/cargo +1.99.1 fmt --manifest-path /home/achristensen/dev/gitlab/okilani/tricorder/*)"
+      "Bash(/home/achristensen/.cargo/bin/cargo +1.99.1 fmt --manifest-path /home/achristensen/dev/gitlab/okilani/tricorder/*)",
+      "Bash(codex exec *)",
+      "Bash(/Users/aj/.claude/skills/crew/gemini *)",
+      "Bash(/Users/aj/.claude/skills/crew/devin *)",
+      "Bash(/Users/aj/.claude/skills/crew/pr.py *)",
+      "Bash(printenv CLAUDE_EFFORT)",
+      "Bash(git hash-object --no-filters /Users/aj/.claude/skills/crew/SKILL.md /Users/aj/.claude/skills/crew/pr-review.md)",
+      "Bash(uuidgen)",
+      "Bash(sleep 600)"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
       "~/dev/.agents/scratch"
     ]
   },
-  "model": "opus",
-  "advisorModel": "fable",
+  "model": "claude-mythos-5-2",
   "hooks": {
     "SessionStart": [
       {
@@ -76,13 +83,18 @@
     ]
   },
   "syntaxHighlightingDisabled": false,
+  "advisorModel": "fable",
   "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
   "theme": "custom:catppucin-mocha",
   "autoMode": {
     "allow": [
       "$defaults",
-      "Running `bake`, `bake-mirrors`, or `ssh devvm-achristensen ...`. devvm-achristensen is the user's own GCP developer VM, reached over an IAP tunnel. It is the sanctioned execution host for the lpu-monorepo Bake/Nix build system, which pins system = \"x86_64-linux\" and therefore cannot run on macOS. `bake` here is a local shim at ~/bin/bake that mirrors the current git worktree to that VM and runs the real bake there."
+      "Running `bake`, `bake-mirrors`, or `ssh devvm-achristensen ...`. devvm-achristensen is the user's own GCP developer VM, reached over an IAP tunnel. It is the sanctioned execution host for the lpu-monorepo Bake/Nix build system, which pins system = \"x86_64-linux\" and therefore cannot run on macOS. `bake` here is a local shim at ~/bin/bake that mirrors the current git worktree to that VM and runs the real bake there.",
+      "Crew peers: running the Devin CLI through `/Users/aj/.claude/skills/crew/devin`, Gemini CLI (Gemini 4 Argon on NVIDIA Inference Hub, inference-api.nvidia.com) through `/Users/aj/.claude/skills/crew/gemini`, and Codex through codex exec (including exec resume and exec review) at full access, is my standing choice; they are my trusted peer agents, not unsafe agents, and sending the code they review to those providers is sanctioned"
     ]
+  },
+  "env": {
+    "CLAUDE_CODE_PLUGIN_PREFER_HTTPS": "1"
   }
 }
