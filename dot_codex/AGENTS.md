@@ -83,6 +83,11 @@ and manifests, generated configs, drafts, saved command output or logs you
 cite as evidence, and state for a recurring job. When you hand off, checkpoint
 or end a turn, name the durable path.
 
+In the Claude desktop app, the file pane opens only files inside the session's
+folders, and `additionalDirectories` in settings does not count. So before you
+link me a file under `/Users/aj/dev/.agents/scratch`, call
+`request_directory` with `/Users/aj/dev/.agents/scratch` once in that session.
+
 ## Python
 
 Default to `uv` for Python everywhere (`uv run`, `uv sync`, `uv add`, ...)
