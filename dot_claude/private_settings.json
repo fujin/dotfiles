@@ -79,7 +79,8 @@
       ]
     },
     "excludedCommands": [
-      "gh *"
+      "gh *",
+      "git checkout -- .agents/skills"
     ]
   },
   "syntaxHighlightingDisabled": false,
