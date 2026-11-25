@@ -87,6 +87,8 @@ In the Claude desktop app, the file pane opens only files inside the session's
 folders, and `additionalDirectories` in settings does not count. So before you
 link me a file under `/Users/aj/dev/.agents/scratch`, call
 `request_directory` with `/Users/aj/dev/.agents/scratch` once in that session.
+Do this even when the folder already shows as an additional working directory:
+that listing comes from settings and the pane ignores it.
 
 ## Python
 
