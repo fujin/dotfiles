@@ -11,15 +11,16 @@ review the artifact yourself, and you add no opinion of your own to the brief.
 
 ## 1. Gather the material
 
-Gemini runs read-only: it can read files but cannot run commands, so it cannot
-call git, gh or curl. Collect what it needs into a run folder first:
+Gemini runs under `~/.config/devin/third-opinion.json`: it can read files and
+run read-only `git` (log, show, diff, blame, range-diff, ...) and `gh` (pr
+view/diff/checks, issue view, run view, ...) commands itself. Every other
+command, any file write, and all MCP tools are refused. So:
 
-- Make `/Users/aj/dev/.agents/scratch/third-opinion/<YYYYMMDD-HHMMSS>-<slug>/`.
-- Save there anything that only a command can produce: `git diff`, `git log`,
-  `gh pr view <n> --comments`, `gh pr diff <n>`, a range-diff for a rebase, a
-  Linear or Slack thread you were handed. Name each file for what it holds.
-- Files already on disk (repo code, design docs) stay where they are; list
-  their absolute paths instead of copying them.
+- Make `/Users/aj/dev/.agents/scratch/third-opinion/<YYYYMMDD-HHMMSS>-<slug>/`
+  as the run folder.
+- Point Gemini at repos, commits, branches and PR numbers; it fetches them.
+- Save to the run folder only what it cannot reach: Linear, Slack or email
+  threads you were handed, or output of a command outside its allowlist.
 
 ## 2. Write the brief
 
@@ -28,15 +29,16 @@ Write `brief.md` in the run folder with a Bash heredoc. It holds, in order:
 1. The question exactly as you received it. Strip any verdict, conclusion or
    expected answer the caller included ("we think X is fine"); keep only what
    to look at and what to judge.
-2. The repository root, and the absolute paths of every file to read (the
-   gathered files and the on-disk ones).
+2. The repository root; the commits, branches or PR numbers to look at; and
+   the absolute paths of every file to read (saved ones and on-disk ones).
 3. These review instructions, verbatim:
 
 ```
 You are a third opinion. You have not seen the conversation that produced the
 work in front of you, and that is the point: judge the artifact on its own.
 You are read-only: read the files listed above and any other code you need to
-check the artifact's claims.
+check the artifact's claims. You may run read-only git and gh commands; others
+will be refused, so do not retry them.
 
 Report:
 
@@ -68,13 +70,15 @@ Bash call with `dangerouslyDisableSandbox: true` (devin needs its own state
 directory and network, which the sandbox blocks) and a timeout of 600000:
 
 ```
-devin --model gemini-4-neon-high --permission-mode auto \
+devin --config ~/.config/devin/third-opinion.json \
+  --model gemini-4-neon-high --permission-mode smart \
   --respect-workspace-trust=false \
   --prompt-file <run folder>/brief.md -p > <run folder>/report.md 2> <run folder>/stderr.log
 ```
 
-Never pass `--permission-mode` other than `auto`: that mode is what keeps
-Gemini read-only. Use `gemini-4-neon-xhigh` only if the caller asks for it.
+Never change `--config`, and never pass a `--permission-mode` other than
+`smart`: that config's deny and allowlist rules are what keep Gemini
+read-only. Use `gemini-4-neon-xhigh` only if the caller asks for it.
 If the run fails or report.md is empty, show stderr.log's last lines and stop;
 do not retry with a different model or review it yourself.
 

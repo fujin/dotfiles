@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "devin": {
+    "org_id": "org-9f376fa862754cd2aebe032e6e694edd"
+  },
+  "auto_update": false,
+  "permissions": {
+    "deny": [
+      "edit",
+      "Write(/**)",
+      "mcp__*"
+    ],
+    "ask": [
+      "exec"
+    ],
+    "allow": [
+      "Exec(git log)",
+      "Exec(git show)",
+      "Exec(git diff)",
+      "Exec(git blame)",
+      "Exec(git status)",
+      "Exec(git rev-parse)",
+      "Exec(git ls-files)",
+      "Exec(git ls-tree)",
+      "Exec(git cat-file)",
+      "Exec(git grep)",
+      "Exec(git range-diff)",
+      "Exec(git merge-base)",
+      "Exec(git describe)",
+      "Exec(git shortlog)",
+      "Exec(git for-each-ref)",
+      "Exec(git name-rev)",
+      "Exec(gh pr view)",
+      "Exec(gh pr diff)",
+      "Exec(gh pr checks)",
+      "Exec(gh pr list)",
+      "Exec(gh issue view)",
+      "Exec(gh issue list)",
+      "Exec(gh run view)",
+      "Exec(gh run list)",
+      "Exec(gh repo view)",
+      "Exec(gh search)",
+      "Exec(ls)",
+      "Exec(cat)",
+      "Exec(head)",
+      "Exec(tail)",
+      "Exec(wc)",
+      "Exec(rg)",
+      "Exec(grep)",
+      "Exec(pwd)",
+      "Exec(file)",
+      "Exec(stat)"
+    ]
+  },
+  "shell": {
+    "setup_complete": true
+  },
+  "theme_mode": "dark"
+}
