@@ -85,8 +85,8 @@ or end a turn, name the durable path.
 
 In the Claude desktop app, the file pane opens only files inside the session's
 folders, and `additionalDirectories` in settings does not count. So before you
-link me a file under `/Users/aj/dev/.agents/scratch` or send one with
-`SendUserFile`, call `mcp__ccd_directory__request_directory` with
+link me a file or folder under `/Users/aj/dev/.agents/scratch` or send a file
+with `SendUserFile`, call `mcp__ccd_directory__request_directory` with
 `/Users/aj/dev/.agents/scratch` once in that session (load it with ToolSearch
 first if it is deferred). Do this even when the folder already shows as an
 additional working directory, because settings also put it in that listing.
@@ -94,8 +94,11 @@ Link with the absolute `/Users/aj/...` path, not `~`.
 
 * Only the session talking to me makes the call. Subagents return paths and
   leave it to the parent.
-* If the tool doesn't exist (CLI, SSH, Codex), skip this. If it is refused or
-  errors, give the plain path; never request a parent folder instead.
+* Before deciding the tool doesn't exist, search for it with ToolSearch when
+  you have ToolSearch. Skip this only if it still isn't found (CLI, SSH,
+  Codex).
+* If it is refused or errors, give the plain path, and don't ask again in that
+  session. Never request a parent folder instead.
 
 ## Python
 
