@@ -1,0 +1,176 @@
+# headroom policy for AJ's Mac. Each tree has its own index. The first matching rule wins; a
+# directory no rule matches is reported in sizes but never recommended. Every deletion rule is
+# `ask`: headroom never deletes on its own. Extended 2026-12-08 (disk-cleanup) from the ~/dev-only
+# config; previous copy at ~/dev/.agents/scratch/disk-cleanup/config.toml.before.
+
+[disk]
+# Raised from 25/50 on 2026-12-08 so com.aj.headroom-watch warns well before the disk is critical.
+floors = { free_gb = 100, available_gb = 100 }
+
+[[tree]]
+path = "~/dev"
+
+[[tree]]
+path = "~/Library/Caches"
+
+# ~/Library/Developer does not exist on this Mac (no Xcode); headroom refuses to scan any tree
+# when one configured tree is missing, so it is left out.
+
+[[tree]]
+path = "~/Library/Containers"
+
+[[tree]]
+path = "~/.cache"
+
+[[tree]]
+path = "~/.cargo"
+
+[[tree]]
+path = "~/.rustup"
+
+[[tree]]
+path = "~/.local/share/mise"
+
+[[tree]]
+path = "~/.colima"
+
+[[tree]]
+path = "~/.lmstudio"
+
+[[tree]]
+path = "~/.claude"
+
+[[tree]]
+path = "~/.codex"
+
+[reclaim]
+min_gb = 0.5
+
+[[rule]]
+name = "agent notes and scratch"
+paths = ["~/dev/.agents/**"]
+verdict = "never"
+
+[[rule]]
+name = "backups and archive"
+paths = ["~/dev/.migration-backup/**", "~/dev/archive/**"]
+verdict = "never"
+
+[[rule]]
+name = "headroom state"
+paths = ["~/Library/Caches/headroom/**"]
+verdict = "never"
+
+# Compression keeps every byte readable. Compress rules are a separate list: the never rule below
+# stops deletion only. AJ approved compressing Codex sessions on 2026-12-08.
+[[rule]]
+name = "cold codex transcripts"
+action = "compress"
+paths = ["~/.codex/sessions", "~/.codex/archived_sessions"]
+verdict = "ask"
+compress_after = "7d"
+
+[[rule]]
+name = "agent transcripts"
+paths = ["~/.claude/**", "~/.codex/**"]
+verdict = "never"
+
+# Linked worktrees live under <repo>/.worktrees, <repo>/.claude/worktrees or ~/dev/.claude-worktrees.
+[[rule]]
+name = "worktree builds"
+paths = ["~/dev/*/*/*/.worktrees/*/target", "~/dev/*/*/*/.claude/worktrees/*/target", "~/dev/.claude-worktrees/**/target"]
+kind = "cache-tagged"
+verdict = "ask"
+require = ["not-building", "worktree-merged", "idle >= 1d"]
+regenerates = "the next cargo build there"
+
+[[rule]]
+name = "sccache"
+paths = ["~/dev/.cache/sccache", "~/.cache/sccache", "~/Library/Caches/Mozilla.sccache"]
+verdict = "ask"
+require = ["no-cargo-build-running"]
+regenerates = "later builds, slower until the cache warms"
+
+[[rule]]
+name = "Go build cache"
+paths = ["~/Library/Caches/go-build"]
+verdict = "ask"
+require = ["idle >= 1h"]
+regenerates = "later go builds"
+
+[[rule]]
+name = "Homebrew downloads"
+paths = ["~/Library/Caches/Homebrew"]
+verdict = "ask"
+regenerates = "brew downloads again on the next install or upgrade"
+
+[[rule]]
+name = "Xcode derived data"
+paths = ["~/Library/Developer/Xcode/DerivedData"]
+verdict = "ask"
+regenerates = "the next Xcode build"
+
+[[rule]]
+name = "Docker disk image"
+paths = ["~/Library/Containers/com.docker.docker"]
+verdict = "ask"
+regenerates = "nothing: it holds every Docker image, container and volume; prefer `docker system prune`"
+
+[[rule]]
+name = "colima VMs"
+paths = ["~/.colima/*"]
+verdict = "ask"
+regenerates = "nothing: holds the VM disk; prefer `colima delete` or pruning inside it"
+
+[[rule]]
+name = "app caches"
+paths = ["~/Library/Caches/*"]
+verdict = "ask"
+regenerates = "the app, on next use"
+
+[[rule]]
+name = "simulators"
+paths = ["~/Library/Developer/CoreSimulator/*"]
+verdict = "ask"
+regenerates = "Xcode, when a simulator is next needed"
+
+[[rule]]
+name = "LM Studio models"
+paths = ["~/.lmstudio/models"]
+verdict = "ask"
+regenerates = "a new download in LM Studio"
+
+[[rule]]
+name = "Rust toolchains"
+paths = ["~/.rustup/toolchains/*"]
+verdict = "ask"
+regenerates = "`rustup toolchain install`"
+
+[[rule]]
+name = "mise tool installs"
+paths = ["~/.local/share/mise/installs/*"]
+verdict = "ask"
+regenerates = "`mise install`; prefer `mise prune`"
+
+[[rule]]
+name = "cargo download cache"
+paths = ["~/.cargo/registry", "~/.cargo/git"]
+verdict = "ask"
+regenerates = "the next cargo build downloads again"
+
+[[rule]]
+name = "tool caches"
+paths = ["~/dev/.cache/*", "~/.cache/*"]
+verdict = "ask"
+
+[[rule]]
+name = "other cargo builds"
+kind = "cargo-target"
+verdict = "ask"
+regenerates = "the next cargo build"
+
+[[rule]]
+name = "tagged caches"
+kind = "cache-tagged"
+verdict = "ask"
+regenerates = "the tool that tagged it"

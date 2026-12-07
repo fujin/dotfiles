@@ -1,0 +1,37 @@
+#!/bin/zsh
+# Recurring disk check for headroom, run by ~/Library/LaunchAgents/com.aj.headroom-watch.plist.
+# Daily: `headroom status --check` (catches up from FSEvents first); notify when below a floor
+# set in ~/.config/headroom/config.toml. Sundays: a full `headroom scan` first, which catches files
+# that grew in place. Never deletes anything. Log: ~/Library/Logs/headroom-watch.log.
+set -u
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin"
+log="$HOME/Library/Logs/headroom-watch.log"
+ts() { date '+%F %T'; }
+notify() { /usr/bin/osascript -e "display notification \"$2\" with title \"$1\" sound name \"Basso\"" >/dev/null 2>&1; }
+
+if [[ $(date +%u) == 7 ]]; then
+  if headroom scan --json >/dev/null 2>>"$log"; then echo "$(ts) scan ok" >>"$log"
+  else echo "$(ts) scan failed rc=$?" >>"$log"; notify "headroom" "Weekly scan failed; see ~/Library/Logs/headroom-watch.log"; fi
+fi
+
+out=$(headroom status --check --json 2>>"$log"); rc=$?
+summary=$(print -r -- "$out" | /usr/bin/python3 -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print("unparseable status output"); sys.exit()
+disk = d.get("disk") or {}
+top = (d.get("candidates") or [{}])[0]
+msg = "%s: %.0f GB free, %.0f GB short of floor" % (disk.get("status"), disk.get("free") or 0, disk.get("short") or 0)
+if top.get("path"):
+    msg += "; top: %s (~%.0f GB)" % (top["path"].replace("/Users/aj", "~"), max((top.get("reclaim") or {}).get(k) or 0 for k in ("likely", "max")))
+print(msg)')
+echo "$(ts) rc=$rc $summary" >>"$log"
+
+case $rc in
+  0) ;;
+  4) notify "Disk below headroom floor" "$summary. Run: headroom reclaim" ;;
+  *) notify "headroom check failed" "rc=$rc; see ~/Library/Logs/headroom-watch.log" ;;
+esac
+exit 0

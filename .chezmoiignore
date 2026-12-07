@@ -1,1 +1,8 @@
 README.md
+
+{{- if ne .chezmoi.os "darwin" }}
+# headroom watch is macOS-only (launchd, ~/Library paths); the devvm keeps its own headroom config.
+.config/headroom
+.local/bin/headroom-watch
+Library/LaunchAgents/com.aj.headroom-watch.plist
+{{- end }}
