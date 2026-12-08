@@ -116,6 +116,39 @@ paths = ["~/Library/Containers/com.docker.docker"]
 verdict = "ask"
 regenerates = "nothing: it holds every Docker image, container and volume; prefer `docker system prune`"
 
+# Docker objects (read from `docker system df`, offered as docker prune/rm commands, never rm).
+[[rule]]
+name = "old Docker build cache"
+kind = "docker-build-cache"
+verdict = "ask"
+require = ["idle >= 7d"]
+regenerates = "later docker builds, slower until the cache warms"
+
+[[rule]]
+name = "dangling Docker images"
+kind = "docker-dangling-images"
+verdict = "ask"
+regenerates = "nothing: untagged layers of earlier builds"
+
+[[rule]]
+name = "unused Docker images"
+kind = "docker-unused-images"
+verdict = "ask"
+regenerates = "docker pull or rebuild"
+
+[[rule]]
+name = "unused Docker volumes"
+kind = "docker-volume"
+verdict = "ask"
+regenerates = "nothing: check that no job mounts it"
+
+[[rule]]
+name = "large stopped Docker containers"
+kind = "docker-stopped-container"
+verdict = "ask"
+min_gb = 0.5
+regenerates = "nothing: what the container wrote is in no image"
+
 [[rule]]
 name = "colima VMs"
 paths = ["~/.colima/*"]
