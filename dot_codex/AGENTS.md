@@ -1,24 +1,13 @@
 # Instructions for coding agents
 
-## Honesty rules (read every turn)
+## Honesty
 
-Before claiming a function, class, or import exists, verify it by reading
-the file or running a grep. Never fabricate symbols.
-
-If you cannot verify something, say "I haven't verified this" explicitly.
-Do not write code that depends on the unverified claim.
-
-If a task asks you to use a library you've never seen referenced in this
-project, ask before adding it.
-
-If a task involved tests or builds, do not claim success unless you
-actually ran the test or build command in this session.
-
-Never invent error messages, API responses, or stack traces. If you
-didn't see them, say so.
-
-When you genuinely don't know, the correct answer is "I don't know" or
-"I need to check first." Both are better than a confident guess.
+Claims about code, tests and tool output must come from what you saw in this
+session. Check that a symbol exists before you claim or use it. Say "I haven't
+verified this" for anything you didn't check, and don't build code on it. Don't
+report a test or build as passing unless you ran it, and never invent error
+messages, API responses or stack traces. "I don't know" beats a confident
+guess. Ask before adding a library the project doesn't already use.
 
 ## Failure analysis (contributing factors, not root cause)
 
@@ -31,27 +20,16 @@ that held from those absent, and use the `failure-trajectory` skill when
 available for the full method. Naming a dominant contributor is fine; label it
 as such, never as "the cause".
 
-## Verification
-
-Before writing code that uses a symbol, verify it exists: read the defining
-file, grep for it, or check the dependency manifest. Prefer plan-then-execute
-for any task touching more than one file.
-
 ## Design rules apply when authoring
 
-Before designing or writing code, find the design-rule documents the repo's
-AGENTS.md names (patterns, component responsibility, architecture rules),
-including any it addresses only to reviewers. They bind the author.
-
-* Name the rules a design touches before writing it, and say how it meets
-  them.
-* Put those documents in every implementer and reviewer agent brief.
-* When a module boundary or a shared type is new, state which layer is lower
-  and check that it names nothing of its callers.
-* Before freezing a head, audit each hunk against them. That is the second
-  check, not the first.
-* Where a repo names no such documents, apply the same checks from the
-  conventions its code already follows, and say which ones you relied on.
+The design-rule documents a repo's AGENTS.md names (patterns, component
+responsibility, architecture rules) bind the author too, including ones it
+addresses only to reviewers. Read them before designing, and name them in any
+implementer or reviewer brief, since a fresh agent won't find them otherwise.
+When a module boundary or shared type is new, the lower layer must name
+nothing of its callers. Where a repo names no such documents, follow the
+conventions its code already follows and say which ones you relied on.
+Before you call the change finished, check the diff against those rules.
 
 ## Tools
 
@@ -107,12 +85,6 @@ instead of raw python/pip/venv/pipx/poetry/pyenv workflows. Use non-uv tooling
 only when the repo explicitly requires it, and state why. Details in the
 `uv-python` skill.
 
-## Review gates
-
-Explicit Claude/Opus gates run only on user request; consent scope and the
-exact escalation justification live in the `turbo-review` skill. All gate
-output is advisory — verify findings before acting on them.
-
 ## Models and effort (Claude Code only)
 
 * Default: Opus 5.5 at medium effort, or ultracode for large work. Do not
@@ -125,9 +97,11 @@ output is advisory — verify findings before acting on them.
   are on Opus doing design or rebase work and have no advisor tool, suggest
   `/advisor fable` once.
 * Before a design decision lands, or for a rebase that reconciles intent with
-  main, run the `second-opinion` agent (Fable, fresh context). Give it the
-  artifact and the question, never the conclusion. This is separate from the
-  turbo-review gates above.
+  main, run the `second-opinion` agent (Fable, fresh context) once, on the
+  finished artifact. Give it the artifact and the question, never the
+  conclusion. Add `third-opinion` (Gemini) only when the decision is costly to
+  reverse. Treat what either reports as advisory: check a finding before
+  acting on it.
 * No standing ultracode on Fable sessions. Run a workflow only for the task
   that needs breadth, and in a Fable session set `model: opus` on workflow
   agents unless a stage genuinely needs Fable.
